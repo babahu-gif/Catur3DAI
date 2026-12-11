@@ -121,7 +121,8 @@
   <div id="hud" class="hidden">
     <div class="pill" id="status-pill">Mudah Lv.1 • Anda Putih</div>
     <div class="hud-right">
-      <button class="pill" id="audio-btn">🔊 Musik</button>
+      <button class="pill" id="audio-btn">🎵 Musik</button>
+          <button class="pill" id="sfx-btn">🔊 Efek</button>
       <button class="pill" id="menu-btn">Menu</button>
     </div>
   </div>
@@ -343,7 +344,8 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let soundEnabled = true;
+    let musicEnabled = true;
+      let sfxEnabled = true;
     let musicStarted = false;
     let musicMasterGain = null;
     let musicStepTimer = null;
@@ -366,7 +368,7 @@ function syncCastlingRookMesh(moveRes) {
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
-      if (soundEnabled && !musicStarted) {
+      if (musicEnabled && !musicStarted) {
         startBackgroundMusic();
       }
       updateMusicLevel();
@@ -375,14 +377,14 @@ function syncCastlingRookMesh(moveRes) {
     function updateMusicLevel() {
       if (!musicMasterGain) return;
       const now = audioCtx.currentTime;
-      const activePlay = soundEnabled && gameStarted && !gameOverHandled && !celebrationActive;
+      const activePlay = musicEnabled && gameStarted && !gameOverHandled && !celebrationActive;
       const targetVol = activePlay ? 0.62 : 0.0001;
       musicMasterGain.gain.cancelScheduledValues(now);
       musicMasterGain.gain.setTargetAtTime(targetVol, now, 0.16);
     }
 
     function playMusicNote(freq, durSec = 0.65, peakGain = 0.20, waveType = 'triangle') {
-      if (!freq || !soundEnabled || !gameStarted || gameOverHandled || celebrationActive || !musicMasterGain || audioCtx.state !== 'running') return;
+      if (!freq || !musicEnabled || !gameStarted || gameOverHandled || celebrationActive || !musicMasterGain || audioCtx.state !== 'running') return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       osc.type = waveType;
@@ -421,7 +423,7 @@ function syncCastlingRookMesh(moveRes) {
       musicMasterGain.connect(audioCtx.destination);
 
       musicStepTimer = setInterval(() => {
-        if (!soundEnabled || !gameStarted || gameOverHandled || celebrationActive || audioCtx.state !== 'running') return;
+        if (!musicEnabled || !gameStarted || gameOverHandled || celebrationActive || audioCtx.state !== 'running') return;
         const barIdx = Math.floor(musicStepIdx / 4) % MUSIC_BARS.length;
         const noteIdx = musicStepIdx % 4;
         const bar = MUSIC_BARS[barIdx];
@@ -439,7 +441,7 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     function playChessKnock(intensity = 1.0) {
-      if (!soundEnabled) return;
+      if (!sfxEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
       const pitchJitter = 0.94 + Math.random() * 0.12;
@@ -510,7 +512,7 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     function playCheckSound() {
-      if (!soundEnabled) return;
+      if (!sfxEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
       const notes = [587.33, 880.0];
@@ -531,7 +533,7 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     function playWinEndingAndCelebration() {
-      if (!soundEnabled) return;
+      if (!sfxEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (celebrationTimeout) clearTimeout(celebrationTimeout);
       celebrationActive = true;
@@ -588,7 +590,7 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     function playLossEnding() {
-      if (!soundEnabled) return;
+      if (!sfxEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
       const sequence = [
@@ -617,7 +619,7 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     function playDrawEnding() {
-      if (!soundEnabled) return;
+      if (!sfxEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
       const notes = [392.00, 329.63, 392.00];
@@ -638,16 +640,25 @@ function syncCastlingRookMesh(moveRes) {
     }
 
     document.getElementById('audio-btn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('audio-btn').textContent = soundEnabled ? '🔊 Musik' : '🔇 Senyap';
-      if (soundEnabled) {
-        unlockAndSyncAudio();
-        playMusicNote(523.25, 0.5, 0.22, 'triangle');
-      } else {
-        celebrationActive = false;
-        updateMusicLevel();
-      }
-    });
+        musicEnabled = !musicEnabled;
+        document.getElementById('audio-btn').textContent = musicEnabled ? '🎵 Musik' : '🔇 Musik Off';
+        if (musicEnabled) {
+          unlockAndSyncAudio();
+          playMusicNote(523.25, 0.5, 0.22, 'triangle');
+        } else {
+          celebrationActive = false;
+          updateMusicLevel();
+        }
+      });
+
+      document.getElementById('sfx-btn').addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById('sfx-btn').textContent = sfxEnabled ? '🔊 Efek' : '🔇 Efek Off';
+        if (sfxEnabled) {
+          unlockAndSyncAudio();
+          playChessKnock(0.6);
+        }
+      });
 
     window.addEventListener('pointerdown', unlockAndSyncAudio, { passive: true });
     window.addEventListener('touchstart', unlockAndSyncAudio, { passive: true });
