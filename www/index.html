@@ -176,6 +176,67 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script>
     const chess = new Chess();
+
+// --- Guard Raja & Rokade (Maks 1x per sesi, Raja & Benteng belum pernah gerak) ---
+const sessionCastled = { w: false, b: false };
+const movedPieces = new Set();
+
+function trackPieceMovesFromHistory() {
+  movedPieces.clear();
+  sessionCastled.w = false;
+  sessionCastled.b = false;
+  const hist = chess.history({ verbose: true });
+  for (const m of hist) {
+    if (m.from) movedPieces.add(m.from);
+    if (m.to) movedPieces.add(m.to);
+    if (m.flags && (m.flags.includes('k') || m.flags.includes('q'))) {
+      sessionCastled[m.color] = true;
+    }
+  }
+}
+
+function isKingStepAllowed(m) {
+  if (!m || m.piece !== 'k') return true;
+  const isCastle = m.flags && (m.flags.includes('k') || m.flags.includes('q'));
+  const df = Math.abs(m.to.charCodeAt(0) - m.from.charCodeAt(0));
+  const dr = Math.abs(parseInt(m.to[1], 10) - parseInt(m.from[1], 10));
+  if (!isCastle) {
+    return Math.max(df, dr) <= 1;
+  }
+  if (sessionCastled[m.color]) return false;
+  if (movedPieces.has(m.from)) return false;
+  const rank = m.color === 'w' ? '1' : '8';
+  const rookSq = m.flags.includes('k') ? ('h' + rank) : ('a' + rank);
+  if (movedPieces.has(rookSq)) return false;
+  const rookPiece = chess.get(rookSq);
+  return Boolean(rookPiece && rookPiece.type === 'r' && rookPiece.color === m.color);
+}
+
+function getFilteredMoves(opts) {
+  trackPieceMovesFromHistory();
+  const raw = chess.moves(opts);
+  return raw.filter(isKingStepAllowed);
+}
+
+function syncCastlingRookMesh(moveRes) {
+  if (!moveRes || !moveRes.flags) return;
+  const isKingSide = moveRes.flags.includes('k');
+  const isQueenSide = moveRes.flags.includes('q');
+  if (!isKingSide && !isQueenSide) return;
+  const rank = moveRes.color === 'w' ? '1' : '8';
+  const rookFrom = isKingSide ? ('h' + rank) : ('a' + rank);
+  const rookTo = isKingSide ? ('f' + rank) : ('d' + rank);
+  const rookMesh = pieceMeshes[rookFrom];
+  if (rookMesh) {
+    const endPos = sqToWorld(rookTo);
+    delete pieceMeshes[rookFrom];
+    rookMesh.position.set(endPos.x, 0, endPos.z);
+    rookMesh.userData.sq = rookTo;
+    pieceMeshes[rookTo] = rookMesh;
+  }
+  sessionCastled[moveRes.color] = true;
+}
+
     const TIER_ORDER = ['easy', 'medium', 'hard', 'pro'];
     const TIER_NAMES = { easy: 'Mudah', medium: 'Menengah', hard: 'Sulit', pro: 'Profesional' };
     let currentTier = 'easy';
@@ -1226,7 +1287,7 @@
         if (!gameStarted || chess.turn() !== aiColor || chess.game_over() || isAnimating || !chosen) return;
         const moveRes = chess.move({ from: chosen.from, to: chosen.to, promotion: 'q' });
         if (!moveRes) return;
-        animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
+        syncCastlingRookMesh(moveRes); animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
           updateHistoryButtons();
           checkGameEnd();
         });
@@ -1278,13 +1339,13 @@
             aiSide: sideForAI
           });
         } else {
-          const moves = chess.moves({ verbose: true });
+          const moves = getFilteredMoves({ verbose: true });
           const pick = moves[Math.floor(Math.random() * moves.length)];
           isAIThinking = false;
           if (!pick) return;
           const moveRes = chess.move({ from: pick.from, to: pick.to, promotion: 'q' });
           if (!moveRes) return;
-          animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
+          syncCastlingRookMesh(moveRes); animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
             updateHistoryButtons();
             checkGameEnd();
           });
@@ -1517,11 +1578,11 @@
       cursorSquare = sq;
 
       if (selectedSquare && legalTargets.includes(sq)) {
-        const moveRes = chess.move({ from: selectedSquare, to: sq, promotion: 'q' });
+        trackPieceMovesFromHistory(); const _cand = getFilteredMoves({ square: selectedSquare, verbose: true }).find(m => m.to === sq); const moveRes = _cand ? chess.move({ from: selectedSquare, to: sq, promotion: 'q' }) : null;
         selectedSquare = null; legalTargets = []; refreshBoardHighlights();
         redoStack = [];
         if (moveRes) {
-          animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
+          syncCastlingRookMesh(moveRes); animateMove(moveRes.from, moveRes.to, Boolean(moveRes.captured), () => {
             updateHistoryButtons();
             updateStatus();
             if (!checkGameEnd()) triggerAITurn();
@@ -1533,7 +1594,7 @@
       const piece = chess.get(sq);
       if (piece && piece.color === playerColor) {
         selectedSquare = sq;
-        legalTargets = chess.moves({ square: sq, verbose: true }).map(m => m.to);
+        legalTargets = getFilteredMoves({ square: sq, verbose: true }).map(m => m.to);
       } else {
         selectedSquare = null; legalTargets = [];
       }
