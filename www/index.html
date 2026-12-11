@@ -155,6 +155,7 @@
           <span class="group-drawer-meta" id="drawer-group-meta">Terbuka: Lv.1</span>
         </div>
         <div class="sublvl-grid" id="sublvl-grid"></div>
+          <button class="play-btn hidden" id="unlock-tier-btn" style="margin-top:10px;background:#b45309;"></button>
       </div>
 
       <button class="play-btn" id="start-btn">MULAI MUDAH LV.1 (PUTIH)</button>
@@ -1758,7 +1759,40 @@ function syncCastlingRookMesh(moveRes) {
       });
     }
 
-    function renderGroupLevelsGrid() {
+    const TIER_UNLOCK_OFFERS = {
+        hard: { sku: 'unlock_hard_all', label: 'Buka Semua Level Sulit — Rp1.000' },
+        pro: { sku: 'unlock_pro_all', label: 'Buka Semua Level Profesional — Rp2.000' }
+      };
+
+      function purchaseTierUnlock(tier) {
+        const offer = TIER_UNLOCK_OFFERS[tier];
+        if (!offer) return;
+        // Placeholder alur billing: ganti blok ini dengan Google Play Billing saat siap rilis Play Store
+        unlockedByTier[tier] = 10;
+        if (typeof saveUnlockedProgress === 'function') {
+          saveUnlockedProgress();
+        }
+        if (typeof refreshMenuUI === 'function') {
+          refreshMenuUI();
+        }
+      }
+
+      function syncTierUnlockButton() {
+        const btn = document.getElementById('unlock-tier-btn');
+        if (!btn) return;
+        const offer = TIER_UNLOCK_OFFERS[currentTier];
+        const maxLv = unlockedByTier[currentTier] || 0;
+        if (offer && maxLv < 10) {
+          btn.textContent = offer.label;
+          btn.classList.remove('hidden');
+          btn.onclick = () => purchaseTierUnlock(currentTier);
+        } else {
+          btn.classList.add('hidden');
+          btn.onclick = null;
+        }
+      }
+
+      function renderGroupLevelsGrid() {
       const maxUnlocked = unlockedByTier[currentTier] || 0;
       const metaEl = document.getElementById('drawer-group-meta');
       document.getElementById('drawer-group-title').textContent = `Level Kelompok: ${TIER_NAMES[currentTier]}`;
