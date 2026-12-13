@@ -387,7 +387,8 @@ function syncCastlingRookMesh(moveRes) {
     let aiColor = 'b';
 
     let gameStarted = false;
-    let hasActiveGame = false;
+    function __safeAddListener(el, ev, fn) { try { if (el && typeof el.addEventListener === 'function') el.addEventListener(ev, fn); } catch (_) {} }
+      let hasActiveGame = false;
     let isAnimating = false;
     let isAIThinking = false;
     let gameOverHandled = false;
@@ -727,7 +728,7 @@ function syncCastlingRookMesh(moveRes) {
       });
     }
 
-    document.getElementById('audio-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('audio-btn'), 'click', () => {
         musicEnabled = !musicEnabled;
         document.getElementById('audio-btn').textContent = musicEnabled ? '🎵 Musik' : '🔇 Musik Off';
         if (musicEnabled) {
@@ -739,7 +740,7 @@ function syncCastlingRookMesh(moveRes) {
         }
       });
 
-      document.getElementById('sfx-btn').addEventListener('click', () => {
+      __safeAddListener(document.getElementById('sfx-btn'), 'click', () => {
         sfxEnabled = !sfxEnabled;
         document.getElementById('sfx-btn').textContent = sfxEnabled ? '🔊 Efek' : '🔇 Efek Off';
         if (sfxEnabled) {
@@ -1659,7 +1660,7 @@ function syncCastlingRookMesh(moveRes) {
       updateStatus();
     });
 
-    document.getElementById('redo-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('redo-btn'), 'click', () => {
       if (!canUseHistory() || isAnimating || isAIThinking || redoStack.length === 0) return;
       clearAITimer();
       playChessKnock(0.85);
@@ -2201,7 +2202,7 @@ function syncCastlingRookMesh(moveRes) {
       }
     }
 
-    document.getElementById('resume-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('resume-btn'), 'click', () => {
       if (!hasActiveGame || chess.game_over()) return;
       unlockAndSyncAudio();
       syncCameraSideForPlayer();
@@ -2212,9 +2213,9 @@ function syncCastlingRookMesh(moveRes) {
     });
 
     refreshMenuUI();
-    document.getElementById('start-btn').addEventListener('click', () => startLevelGame({ advanceLevel: false }));
+    __safeAddListener(document.getElementById('start-btn'), 'click', () => startLevelGame({ advanceLevel: false }));
 
-    document.getElementById('next-level-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('next-level-btn'), 'click', () => {
       const target = getNextUnlockTargetOnWin(activeTier, activeSubLevel);
       if (!target || !isLevelUnlocked(target.tier, target.subLv)) return;
       currentTier = target.tier;
@@ -2223,14 +2224,14 @@ function syncCastlingRookMesh(moveRes) {
       startLevelGame({ advanceLevel: true });
     });
 
-    document.getElementById('replay-level-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('replay-level-btn'), 'click', () => {
       currentTier = activeTier;
       currentSubLevel = activeSubLevel;
       refreshMenuUI();
       startLevelGame({ advanceLevel: false });
     });
 
-    document.getElementById('end-menu-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('end-menu-btn'), 'click', () => {
       if (celebrationTimeout) clearTimeout(celebrationTimeout);
       celebrationActive = false;
       clearAITimer();
@@ -2244,7 +2245,7 @@ function syncCastlingRookMesh(moveRes) {
       document.getElementById('start-btn').focus();
     });
 
-    document.getElementById('menu-btn').addEventListener('click', () => {
+    __safeAddListener(document.getElementById('menu-btn'), 'click', () => {
       if (celebrationTimeout) clearTimeout(celebrationTimeout);
       celebrationActive = false;
       clearAITimer();
