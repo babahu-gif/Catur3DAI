@@ -114,50 +114,69 @@
       .level-grid, .group-drawer { margin-bottom: 8px; }
     }
   
-      /* CATUR3D_ADAPTIVE_AI_V1 */
+            /* CATUR3D_ADAPTIVE_AI_V1 */
       #ai-bot-indicator {
-        display: inline-flex;
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 45;
+        display: none;
         align-items: center;
-        gap: 8px;
-        margin-top: 6px;
-        padding: 5px 10px;
+        gap: 10px;
+        padding: 7px 14px;
         border-radius: 999px;
-        background: rgba(12, 20, 36, 0.72);
-        border: 1px solid rgba(125, 211, 252, 0.28);
-        color: #e2e8f0;
+        background: rgba(10, 18, 30, 0.86);
+        border: 1.5px solid rgba(164, 198, 57, 0.55);
+        color: #f1f5f9;
         font-size: 12px;
-        backdrop-filter: blur(8px);
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(10px);
+        pointer-events: none;
         transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
       }
+      #ai-bot-indicator.visible {
+        display: inline-flex;
+      }
       #ai-bot-indicator.thinking {
-        border-color: rgba(56, 189, 248, 0.85);
-        box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        border-color: #a4c639;
+        box-shadow: 0 0 18px rgba(164, 198, 57, 0.55), 0 8px 24px rgba(0, 0, 0, 0.5);
+        transform: translateX(-50%) scale(1.03);
       }
       .ai-bot-svg {
-        width: 22px;
-        height: 22px;
+        width: 28px;
+        height: 28px;
         flex-shrink: 0;
       }
-      .ai-bot-eye {
-        fill: #38bdf8;
+      .ai-android-body {
+        fill: #a4c639;
+      }
+      .ai-android-eye {
+        fill: #0b1320;
+        transform-box: fill-box;
         transform-origin: center;
       }
-      #ai-bot-indicator.thinking .ai-bot-eye {
-        fill: #fde047;
-        animation: aiEyePulse 0.9s ease-in-out infinite alternate;
+      .ai-android-ant {
+        stroke: #a4c639;
+        stroke-width: 2.2;
+        stroke-linecap: round;
       }
-      #ai-bot-indicator.thinking .ai-bot-core {
-        stroke: #38bdf8;
-        animation: aiRingSpin 1.4s linear infinite;
-        transform-origin: 12px 12px;
+      #ai-bot-indicator.thinking .ai-android-eye {
+        fill: #fef08a;
+        animation: androidEyeBlink 0.75s ease-in-out infinite alternate;
       }
-      @keyframes aiEyePulse {
-        0% { opacity: 0.45; transform: scale(0.85); }
-        100% { opacity: 1; transform: scale(1.2); }
+      #ai-bot-indicator.thinking .ai-bot-svg {
+        animation: androidHeadTilt 0.9s ease-in-out infinite alternate;
       }
-      @keyframes aiRingSpin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+      @keyframes androidEyeBlink {
+        0% { transform: scaleY(0.25); }
+        100% { transform: scaleY(1.15); }
+      }
+      @keyframes androidHeadTilt {
+        0% { transform: rotate(-6deg); }
+        100% { transform: rotate(6deg); }
       }
       .ai-bot-dots::after {
         content: "";
@@ -183,54 +202,27 @@
       <button class="pill" id="menu-btn">Menu</button>
     </div>
   </div>
-      <!-- CATUR3D_ADAPTIVE_AI_V1 -->
+            <!-- CATUR3D_ADAPTIVE_AI_V1 -->
       <div id="ai-bot-indicator" aria-live="polite">
-        <svg class="ai-bot-svg" viewBox="0 0 24 24" fill="none">
-          <circle class="ai-bot-core" cx="12" cy="12" r="10.5" stroke="rgba(148,163,184,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <rect x="6" y="7" width="12" height="10" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
-          <line x1="12" y1="3.5" x2="12" y2="7" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
-          <circle cx="12" cy="3" r="1.4" fill="#38bdf8"/>
-          <circle class="ai-bot-eye" cx="9.5" cy="12" r="1.4"/>
-          <circle class="ai-bot-eye" cx="14.5" cy="12" r="1.4"/>
+        <svg class="ai-bot-svg" viewBox="0 0 32 32" fill="none">
+          <!-- Antena khas Android -->
+          <line class="ai-android-ant" x1="10" y1="7" x2="7.2" y2="3.2"/>
+          <line class="ai-android-ant" x1="22" y1="7" x2="24.8" y2="3.2"/>
+          <!-- Kepala berkubah khas Android -->
+          <path class="ai-android-body" d="M8.5 13.5C8.5 9.3 11.8 6.5 16 6.5C20.2 6.5 23.5 9.3 23.5 13.5V14.5H8.5V13.5Z"/>
+          <!-- Mata Android -->
+          <circle class="ai-android-eye" cx="12.6" cy="11.2" r="1.45"/>
+          <circle class="ai-android-eye" cx="19.4" cy="11.2" r="1.45"/>
+          <!-- Badan & lengan Android -->
+          <rect class="ai-android-body" x="8.5" y="15.8" width="15" height="9.2" rx="2.2"/>
+          <rect class="ai-android-body" x="4.5" y="16.2" width="2.8" height="7.4" rx="1.4"/>
+          <rect class="ai-android-body" x="24.7" y="16.2" width="2.8" height="7.4" rx="1.4"/>
+          <!-- Kaki Android -->
+          <rect class="ai-android-body" x="11" y="25.5" width="3" height="4.2" rx="1.4"/>
+          <rect class="ai-android-body" x="18" y="25.5" width="3" height="4.2" rx="1.4"/>
         </svg>
-        <span id="ai-bot-label">AI Siaga</span>
+        <span id="ai-bot-label">AI Android Siaga</span>
       </div>
-
-
-  <div id="history-controls" class="hidden">
-    <button class="hist-btn" id="undo-btn">↶ Mundur</button>
-    <button class="hist-btn" id="redo-btn">Maju ↷</button>
-  </div>
-
-  <div id="banner" class="hidden">Pilih bidak putih untuk melangkah</div>
-
-  <div id="menu-overlay" class="overlay">
-    <div class="card">
-      <h1>♞ CATUR 3D AI</h1>
-      <p class="sub">Hanya Mudah Lv.1 Terbuka di Awal • D-Pad / Sentuh / Layar Luas</p>
-
-      <button class="resume-btn hidden" id="resume-btn">▶ LANJUTKAN PERMAINAN</button>
-
-      <div class="section-label">Tingkat Kesulitan (Ketuk untuk Buka Level)</div>
-      <div class="level-grid" id="tier-grid">
-        <button class="lvl-btn active" data-tier="easy">Mudah<br><small id="tier-sub-easy">Terbuka: Lv.1</small></button>
-        <button class="lvl-btn tier-locked" data-tier="medium">🔒 Menengah<br><small id="tier-sub-medium">Menangkan Mudah Lv.10</small></button>
-        <button class="lvl-btn tier-locked" data-tier="hard">🔒 Sulit<br><small id="tier-sub-hard">Menangkan Menengah Lv.10</small></button>
-        <button class="lvl-btn tier-locked" data-tier="pro">🔒 Profesional<br><small id="tier-sub-pro">Menangkan Sulit Lv.10</small></button>
-      </div>
-
-      <div class="group-drawer" id="group-level-drawer">
-        <div class="group-drawer-header">
-          <span id="drawer-group-title">Level Kelompok: Mudah</span>
-          <span class="group-drawer-meta" id="drawer-group-meta">Terbuka: Lv.1</span>
-        </div>
-        <div class="sublvl-grid" id="sublvl-grid"></div>
-          <button class="play-btn hidden" id="unlock-tier-btn" style="margin-top:10px;background:#b45309;"></button>
-      </div>
-
-      <button class="play-btn" id="start-btn">MULAI MUDAH LV.1 (PUTIH)</button>
-    </div>
-  </div>
 
   <div id="end-overlay" class="overlay hidden">
     <div class="card">
@@ -1497,19 +1489,33 @@ function syncCastlingRookMesh(moveRes) {
         return (flankProximity * 0.6 + aggressiveCounter * 0.6) * adaptWeight;
       }
 
-      function syncAIBotVisual() {
+            function syncAIBotVisual() {
         const box = document.getElementById('ai-bot-indicator');
         const lbl = document.getElementById('ai-bot-label');
         if (!box || !lbl) return;
+        const activeGame = typeof gameStarted !== 'undefined' && Boolean(gameStarted);
+        const menuEl = document.getElementById('menu-overlay');
+        const endEl = document.getElementById('end-overlay');
+        const overlayOpen = (menuEl && !menuEl.classList.contains('hidden')) || (endEl && !endEl.classList.contains('hidden'));
+        if (!activeGame || overlayOpen) {
+          box.classList.remove('visible');
+          box.classList.remove('thinking');
+          return;
+        }
+        box.classList.add('visible');
         const thinking = typeof isAIThinking !== 'undefined' && Boolean(isAIThinking);
-        const tierName = (typeof TIER_NAMES !== 'undefined' && typeof activeTier !== 'undefined' && TIER_NAMES[activeTier]) ? TIER_NAMES[activeTier] : 'AI';
+        const tierNum = typeof activeTier !== 'undefined' ? activeTier : 0;
+        const tierName = (typeof TIER_NAMES !== 'undefined' && TIER_NAMES[tierNum]) ? TIER_NAMES[tierNum] : 'AI';
         const subLv = typeof activeSubLevel !== 'undefined' ? activeSubLevel : 1;
+        const adaptTag = (tierNum >= 2 && typeof playerProfile !== 'undefined' && playerProfile.movesCount >= 3)
+          ? (playerProfile.aggressionScore > 0.58 ? ' • Anti-Agresif' : ' • Adaptif')
+          : '';
         if (thinking) {
           box.classList.add('thinking');
-          lbl.innerHTML = `${tierName} Lv.${subLv} berpikir<span class="ai-bot-dots"></span>`;
+          lbl.innerHTML = `${tierName} Lv.${subLv} sedang berpikir<span class="ai-bot-dots"></span>${adaptTag}`;
         } else {
           box.classList.remove('thinking');
-          lbl.textContent = `${tierName} Lv.${subLv} siap`;
+          lbl.textContent = `${tierName} Lv.${subLv} siap${adaptTag}`;
         }
       }
 
