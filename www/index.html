@@ -2055,14 +2055,14 @@ function syncCastlingRookMesh(moveRes) {
 
       if (maxUnlocked >= 1) {
         if (currentSubLevel < 1 || currentSubLevel > maxUnlocked) currentSubLevel = 1;
-        metaEl.textContent = `Terbuka: Lv.1–${maxUnlocked}`;
+        if (metaEl) { metaEl.textContent = `Terbuka: Lv.1–${maxUnlocked}`;; }
       } else {
-        metaEl.textContent = 'Semua Lv.1–10 Terkunci';
+        if (metaEl) { metaEl.textContent = 'Semua Lv.1–10 Terkunci';; }
       }
 
       syncTierUnlockButton();
       const gridEl = document.getElementById('sublvl-grid');
-      gridEl.innerHTML = '';
+      if (gridEl) { gridEl.innerHTML = '';; }
 
       for (let lv = 1; lv <= 10; lv++) {
         const unlocked = isLevelUnlocked(currentTier, lv);
