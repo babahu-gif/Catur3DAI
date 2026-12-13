@@ -1250,14 +1250,6 @@ function syncCastlingRookMesh(moveRes) {
         }
         return score;
       }
-        if (game.in_check()) {
-          score += game.turn() === aiSide ? -28 : 28;
-        }
-        return score;
-      }
-        }
-        return score;
-      }
 
       function minimax(game, depth, alpha, beta, maximizing, budget, aiSide) {
         if (budget.nodes <= 0 || depth === 0 || game.game_over()) return evaluateBoard(game, aiSide);
