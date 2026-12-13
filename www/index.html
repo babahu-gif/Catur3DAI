@@ -1634,7 +1634,7 @@ function syncCastlingRookMesh(moveRes) {
       document.getElementById('redo-btn').disabled = isAnimating || isAIThinking || redoStack.length === 0;
     }
 
-    document.getElementById('undo-btn').addEventListener('click', () => {
+    const __undoBtn = document.getElementById('undo-btn'); if (__undoBtn) __undoBtn.addEventListener('click', () => {
       if (!canUseHistory() || isAnimating || isAIThinking || chess.history().length === 0) return;
       clearAITimer();
       playChessKnock(0.85);
