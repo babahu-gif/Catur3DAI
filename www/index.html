@@ -1201,10 +1201,28 @@ function syncCastlingRookMesh(moveRes) {
 
     function getAIConfig() {
       const lvFactor = (activeSubLevel - 1) / 9;
-      if (activeTier === 'easy') return { depth: activeSubLevel >= 7 ? 1 : 0, noise: 140 - lvFactor * 85, maxNodes: 450 };
-      if (activeTier === 'medium') return { depth: activeSubLevel >= 5 ? 2 : 1, noise: 55 - lvFactor * 35, maxNodes: 1400 };
-      if (activeTier === 'hard') return { depth: 3, noise: 18 - lvFactor * 14, maxNodes: 3600 };
-      return { depth: 3, noise: 4 - lvFactor * 3, maxNodes: 5500 };
+      if (activeTier === 'easy') {
+        const depth = activeSubLevel >= 4 ? 1 : 0;
+        const noise = Math.max(18, 95 - lvFactor * 72);
+        const maxNodes = Math.round(500 + lvFactor * 900);
+        return { depth, noise, maxNodes };
+      }
+      if (activeTier === 'medium') {
+        const depth = activeSubLevel >= 3 ? 2 : 1;
+        const noise = Math.max(6, 28 - lvFactor * 22);
+        const maxNodes = Math.round(1800 + lvFactor * 2400);
+        return { depth, noise, maxNodes };
+      }
+      if (activeTier === 'hard') {
+        const depth = activeSubLevel >= 7 ? 4 : 3;
+        const noise = Math.max(1, 7 - lvFactor * 6);
+        const maxNodes = Math.round(5500 + lvFactor * 6500);
+        return { depth, noise, maxNodes };
+      }
+      const depth = activeSubLevel >= 4 ? 4 : 3;
+      const noise = Math.max(0, 1.5 - lvFactor * 1.5);
+      const maxNodes = Math.round(9000 + lvFactor * 11000);
+      return { depth, noise, maxNodes };
     }
 
     const workerCode = `
@@ -1227,6 +1245,11 @@ function syncCastlingRookMesh(moveRes) {
             score += p.color === aiSide ? val : -val;
           }
         }
+        if (game.in_check()) {
+          score += game.turn() === aiSide ? -28 : 28;
+        }
+        return score;
+      }
         if (game.in_check()) {
           score += game.turn() === aiSide ? -28 : 28;
         }
@@ -1280,7 +1303,11 @@ function syncCastlingRookMesh(moveRes) {
           self.postMessage({ reqId, chosen: null });
           return;
         }
-        moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+        moves.sort((a, b) => {
+        const scoreA = (a.captured ? (pieceVal[a.captured] || 1) * 10 - (pieceVal[a.piece] || 1) : 0) + (a.promotion ? 800 : 0);
+        const scoreB = (b.captured ? (pieceVal[b.captured] || 1) * 10 - (pieceVal[b.piece] || 1) : 0) + (b.promotion ? 800 : 0);
+        return scoreB - scoreA;
+      });
         let chosen = moves[Math.floor(Math.random() * moves.length)];
         if (depth >= 1) {
           const budget = { nodes: maxNodes };
