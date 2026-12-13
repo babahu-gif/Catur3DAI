@@ -190,7 +190,32 @@
       }
 
     </style>
-</head>
+
+    <script>
+      (function () {
+        function showFatalErr(msg) {
+          try {
+            var el = document.getElementById('fatal-err-box');
+            if (!el) {
+              el = document.createElement('pre');
+              el.id = 'fatal-err-box';
+              el.style.cssText = 'position:fixed;inset:12px;z-index:99999;background:#1a0b0b;color:#fecaca;border:1px solid #ef4444;padding:12px;border-radius:8px;font-size:11px;white-space:pre-wrap;overflow:auto;';
+              (document.body || document.documentElement).appendChild(el);
+            }
+            el.textContent += (el.textContent ? '\n---\n' : '') + msg;
+          } catch (_) {}
+        }
+        window.addEventListener('error', function (e) {
+          showFatalErr('JS Error: ' + (e.message || e.type) + '\nLine: ' + (e.lineno || '?') + ':' + (e.colno || '?'));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Unknown promise rejection';
+          showFatalErr('Promise Error: ' + r);
+        });
+      })();
+    </script>
+
+  </head>
 <body>
   <div id="canvas-container"></div>
 
