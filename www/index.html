@@ -2095,17 +2095,17 @@ function syncCastlingRookMesh(moveRes) {
 
       if (unlocked) {
         if (startBtn) { startBtn.disabled = false; }
-        startBtn.classList.remove('locked-btn');
+        if (startBtn) { classList.remove('locked-btn'); }
         if (startBtn) { startBtn.textContent = `MULAI ${TIER_NAMES[currentTier].toUpperCase()} LV.${currentSubLevel} (${colorLabel(previewColor).toUpperCase()})`; }
       } else {
         if (startBtn) { startBtn.disabled = true; }
-        startBtn.classList.add('locked-btn');
+        if (startBtn) { classList.add('locked-btn'); }
         if (startBtn) { startBtn.textContent = `🔒 ${TIER_NAMES[currentTier].toUpperCase()} LV.1–10 TERKUNCI`; }
       }
 
       const resumeBtn = document.getElementById('resume-btn');
       if (hasActiveGame && !chess.game_over()) {
-        resumeBtn.classList.remove('hidden');
+        if (resumeBtn) { classList.remove('hidden'); }
         resumeBtn.textContent = `▶ LANJUTKAN (${TIER_NAMES[activeTier]} Lv.${activeSubLevel} • ${colorLabel(playerColor)})`;
       } else {
         resumeBtn.classList.add('hidden');
