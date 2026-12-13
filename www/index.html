@@ -364,7 +364,7 @@ function syncCastlingRookMesh(moveRes) {
     let gameStarted = false;
     let hasActiveGame = false;
     let isAnimating = false;
-    let isAIThinking = false; syncAIBotVisual();
+    let isAIThinking = false;
     let gameOverHandled = false;
     let selectedSquare = null;
     let cursorSquare = 'e2';
@@ -1489,34 +1489,43 @@ function syncCastlingRookMesh(moveRes) {
         return (flankProximity * 0.6 + aggressiveCounter * 0.6) * adaptWeight;
       }
 
-            function syncAIBotVisual() {
-        const box = document.getElementById('ai-bot-indicator');
-        const lbl = document.getElementById('ai-bot-label');
-        if (!box || !lbl) return;
-        const activeGame = typeof gameStarted !== 'undefined' && Boolean(gameStarted);
-        const menuEl = document.getElementById('menu-overlay');
-        const endEl = document.getElementById('end-overlay');
-        const overlayOpen = (menuEl && !menuEl.classList.contains('hidden')) || (endEl && !endEl.classList.contains('hidden'));
-        if (!activeGame || overlayOpen) {
-          box.classList.remove('visible');
-          box.classList.remove('thinking');
-          return;
-        }
-        box.classList.add('visible');
-        const thinking = typeof isAIThinking !== 'undefined' && Boolean(isAIThinking);
-        const tierNum = typeof activeTier !== 'undefined' ? activeTier : 0;
-        const tierName = (typeof TIER_NAMES !== 'undefined' && TIER_NAMES[tierNum]) ? TIER_NAMES[tierNum] : 'AI';
-        const subLv = typeof activeSubLevel !== 'undefined' ? activeSubLevel : 1;
-        const adaptTag = (tierNum >= 2 && typeof playerProfile !== 'undefined' && playerProfile.movesCount >= 3)
-          ? (playerProfile.aggressionScore > 0.58 ? ' • Anti-Agresif' : ' • Adaptif')
-          : '';
-        if (thinking) {
-          box.classList.add('thinking');
-          lbl.innerHTML = `${tierName} Lv.${subLv} sedang berpikir<span class="ai-bot-dots"></span>${adaptTag}`;
-        } else {
-          box.classList.remove('thinking');
-          lbl.textContent = `${tierName} Lv.${subLv} siap${adaptTag}`;
-        }
+                  function syncAIBotVisual() {
+        try {
+          const box = document.getElementById('ai-bot-indicator');
+          const lbl = document.getElementById('ai-bot-label');
+          if (!box || !lbl) return;
+
+          const activeGame = (typeof gameStarted !== 'undefined') ? Boolean(gameStarted) : false;
+          const menuEl = document.getElementById('menu-overlay');
+          const endEl = document.getElementById('end-overlay');
+          const overlayOpen = (menuEl && !menuEl.classList.contains('hidden')) || (endEl && !endEl.classList.contains('hidden'));
+
+          if (!activeGame || overlayOpen) {
+            box.classList.remove('visible');
+            box.classList.remove('thinking');
+            return;
+          }
+
+          box.classList.add('visible');
+          const thinking = (typeof isAIThinking !== 'undefined') ? Boolean(isAIThinking) : false;
+          const tierNum = (typeof activeTier !== 'undefined' && Number.isFinite(Number(activeTier))) ? Number(activeTier) : 0;
+          const tiersArr = (typeof TIER_NAMES !== 'undefined' && Array.isArray(TIER_NAMES)) ? TIER_NAMES : ['Mudah', 'Menengah', 'Sulit', 'Profesional'];
+          const tierName = tiersArr[tierNum] || 'AI';
+          const subLv = (typeof activeSubLevel !== 'undefined' && Number.isFinite(Number(activeSubLevel))) ? Number(activeSubLevel) : 1;
+          const prof = (typeof playerProfile !== 'undefined' && playerProfile) ? playerProfile : null;
+
+          const adaptTag = (tierNum >= 2 && prof && Number(prof.movesCount) >= 3)
+            ? (Number(prof.aggressionScore) > 0.58 ? ' • Anti-Agresif' : ' • Adaptif')
+            : '';
+
+          if (thinking) {
+            box.classList.add('thinking');
+            lbl.innerHTML = `${tierName} Lv.${subLv} sedang berpikir<span class="ai-bot-dots"></span>${adaptTag}`;
+          } else {
+            box.classList.remove('thinking');
+            lbl.textContent = `${tierName} Lv.${subLv} siap${adaptTag}`;
+          }
+        } catch (_) {}
       }
 
     function triggerAITurn() {
@@ -2299,5 +2308,11 @@ function syncCastlingRookMesh(moveRes) {
     }
     requestAnimationFrame(renderLoop);
   </script>
-</body>
+<script>
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(syncAIBotVisual, 100);
+      });
+      setInterval(syncAIBotVisual, 350);
+</script>
+  </body>
 </html>
