@@ -2106,9 +2106,9 @@ function syncCastlingRookMesh(moveRes) {
       const resumeBtn = document.getElementById('resume-btn');
       if (hasActiveGame && !chess.game_over()) {
         if (resumeBtn) { classList.remove('hidden'); }
-        resumeBtn.textContent = `▶ LANJUTKAN (${TIER_NAMES[activeTier]} Lv.${activeSubLevel} • ${colorLabel(playerColor)})`;
+        if (resumeBtn) { textContent = `▶ LANJUTKAN (${TIER_NAMES[activeTier]} Lv.${activeSubLevel} • ${colorLabel(playerColor)})`; }
       } else {
-        resumeBtn.classList.add('hidden');
+        if (resumeBtn) { classList.add('hidden'); }
       }
       try {
         localStorage.setItem('catur3d_tier', currentTier);
