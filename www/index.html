@@ -2081,7 +2081,7 @@ function syncCastlingRookMesh(moveRes) {
             refreshMenuUI();
           });
         }
-        gridEl.appendChild(btn);
+        if (gridEl) { gridEl.appendChild(btn); }
       }
     }
 
