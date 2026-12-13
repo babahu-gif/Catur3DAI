@@ -388,6 +388,10 @@ function syncCastlingRookMesh(moveRes) {
 
     let gameStarted = false;
     function __safeAddListener(el, ev, fn) { try { if (el && typeof el.addEventListener === 'function') el.addEventListener(ev, fn); } catch (_) {} }
+      function __safeEl(id) { try { return document.getElementById(id); } catch (_) { return null; } }
+      function __setProp(id, prop, val) { try { const el = __safeEl(id); if (el) el[prop] = val; } catch (_) {} }
+      function __setClass(id, op, cls, force) { try { const el = __safeEl(id); if (!el || !el.classList) return; if (op === 'toggle' && typeof force !== 'undefined') el.classList.toggle(cls, force); else el.classList[op](cls); } catch (_) {} }
+      function __callEl(id, fn) { try { const el = __safeEl(id); if (el && typeof el[fn] === 'function') el[fn](); } catch (_) {} }
       let hasActiveGame = false;
     let isAnimating = false;
     let isAIThinking = false;
@@ -730,7 +734,7 @@ function syncCastlingRookMesh(moveRes) {
 
     __safeAddListener(document.getElementById('audio-btn'), 'click', () => {
         musicEnabled = !musicEnabled;
-        document.getElementById('audio-btn').textContent = musicEnabled ? '🎵 Musik' : '🔇 Musik Off';
+        __setProp('audio-btn', 'textContent', musicEnabled ? '🎵 Musik' : '🔇 Musik Off');
         if (musicEnabled) {
           unlockAndSyncAudio();
           playMusicNote(523.25, 0.5, 0.22, 'triangle');
@@ -742,7 +746,7 @@ function syncCastlingRookMesh(moveRes) {
 
       __safeAddListener(document.getElementById('sfx-btn'), 'click', () => {
         sfxEnabled = !sfxEnabled;
-        document.getElementById('sfx-btn').textContent = sfxEnabled ? '🔊 Efek' : '🔇 Efek Off';
+        __setProp('sfx-btn', 'textContent', sfxEnabled ? '🔊 Efek' : '🔇 Efek Off');
         if (sfxEnabled) {
           unlockAndSyncAudio();
           playChessKnock(0.6);
@@ -1563,8 +1567,7 @@ function syncCastlingRookMesh(moveRes) {
       }
       isAIThinking = true; syncAIBotVisual();
       updateHistoryButtons();
-      document.getElementById('status-pill').textContent =
-        `${TIER_NAMES[activeTier]} Lv.${activeSubLevel} • Anda ${colorLabel(playerColor)} (AI ${colorLabel(aiColor)}...)`;
+      __setProp('status-pill', 'textContent', `${TIER_NAMES[activeTier]} Lv.${activeSubLevel} • Anda ${colorLabel(playerColor)} (AI ${colorLabel(aiColor)}...)`);
 
       const currentReq = aiRequestId;
       const fenNow = chess.fen();
@@ -1631,8 +1634,8 @@ function syncCastlingRookMesh(moveRes) {
         return;
       }
       box.classList.remove('hidden');
-      document.getElementById('undo-btn').disabled = isAnimating || isAIThinking || chess.history().length === 0;
-      document.getElementById('redo-btn').disabled = isAnimating || isAIThinking || redoStack.length === 0;
+      __setProp('undo-btn', 'disabled', isAnimating || isAIThinking || chess.history().length === 0);
+      __setProp('redo-btn', 'disabled', isAnimating || isAIThinking || redoStack.length === 0);
     }
 
     const __undoBtn = document.getElementById('undo-btn'); if (__undoBtn) __undoBtn.addEventListener('click', () => {
@@ -1645,7 +1648,7 @@ function syncCastlingRookMesh(moveRes) {
       fallingKingMesh = null;
       mateAnimActive = false;
       mateAuraRing.material.opacity = 0;
-      document.getElementById('end-overlay').classList.add('hidden');
+      __setClass('end-overlay', 'add', 'hidden');
 
       let steps = 0;
       while (chess.history().length > 0 && (chess.turn() !== playerColor || steps === 0)) {
@@ -1709,24 +1712,21 @@ function syncCastlingRookMesh(moveRes) {
           const nextTarget = getNextUnlockTargetOnWin(activeTier, activeSubLevel);
           const nextPlayerColor = oppositeColor(playerColor);
 
-          document.getElementById('end-title').textContent = '🏆 SKAKMAT — MENANG!';
+          __setProp('end-title', 'textContent', '🏆 SKAKMAT — MENANG!');
           if (nextTarget) {
             const nextLabel = `${TIER_NAMES[nextTarget.tier]} Lv.${nextTarget.subLv} (${colorLabel(nextPlayerColor)})`;
-            document.getElementById('end-desc').textContent =
-              `Kunci ${TIER_NAMES[nextTarget.tier]} Lv.${nextTarget.subLv} telah terbuka! Lanjut ke ${nextLabel} atau main ulang level ini.`;
+            __setProp('end-desc', 'textContent', `Kunci ${TIER_NAMES[nextTarget.tier]} Lv.${nextTarget.subLv} telah terbuka! Lanjut ke ${nextLabel} atau main ulang level ini.`);
             nextBtn.textContent = `LANJUT KE ${nextLabel.toUpperCase()}`;
             nextBtn.classList.remove('hidden');
           } else {
-            document.getElementById('end-desc').textContent =
-              `Selamat! Semua level hingga Profesional Lv.10 telah Anda menangkan.`;
+            __setProp('end-desc', 'textContent', `Selamat! Semua level hingga Profesional Lv.10 telah Anda menangkan.`);
             nextBtn.classList.add('hidden');
           }
         } else {
           updateMusicLevel();
           playLossEnding();
-          document.getElementById('end-title').textContent = '♟️ SKAKMAT — KALAH';
-          document.getElementById('end-desc').textContent =
-            `Level ${activeSubLevel} belum terbuka berikutnya. Menangkan ${TIER_NAMES[activeTier]} Lv.${activeSubLevel} untuk membuka kunci selanjutnya.`;
+          __setProp('end-title', 'textContent', '♟️ SKAKMAT — KALAH');
+          __setProp('end-desc', 'textContent', `Level ${activeSubLevel} belum terbuka berikutnya. Menangkan ${TIER_NAMES[activeTier]} Lv.${activeSubLevel} untuk membuka kunci selanjutnya.`);
           nextBtn.classList.add('hidden');
         }
 
@@ -1753,10 +1753,9 @@ function syncCastlingRookMesh(moveRes) {
         clearAITimer();
         updateMusicLevel();
         playDrawEnding();
-        document.getElementById('next-level-btn').classList.add('hidden');
-        document.getElementById('end-title').textContent = '🤝 SERI (REMIS)';
-        document.getElementById('end-desc').textContent =
-          `Hasil seri belum membuka level berikutnya. Menangkan ${TIER_NAMES[activeTier]} Lv.${activeSubLevel} untuk membuka kunci selanjutnya.`;
+        __setClass('next-level-btn', 'add', 'hidden');
+        __setProp('end-title', 'textContent', '🤝 SERI (REMIS)');
+        __setProp('end-desc', 'textContent', `Hasil seri belum membuka level berikutnya. Menangkan ${TIER_NAMES[activeTier]} Lv.${activeSubLevel} untuk membuka kunci selanjutnya.`);
         const endOv = document.getElementById('end-overlay');
         endOv.classList.remove('hidden');
         const firstEndBtn = endOv.querySelector('button:not(.hidden)');
@@ -1905,7 +1904,7 @@ function syncCastlingRookMesh(moveRes) {
         if (e.key === 'Escape' || e.key === 'Backspace') {
           if (endOpen && gameStarted) {
             e.preventDefault();
-            document.getElementById('end-menu-btn').click();
+            __callEl('end-menu-btn', 'click');
           }
         }
         return;
@@ -1928,7 +1927,7 @@ function syncCastlingRookMesh(moveRes) {
           refreshBoardHighlights();
           updateStatus();
         } else {
-          document.getElementById('menu-btn').click();
+          __callEl('menu-btn', 'click');
         }
       }
     });
@@ -2052,7 +2051,7 @@ function syncCastlingRookMesh(moveRes) {
       function renderGroupLevelsGrid() {
       const maxUnlocked = unlockedByTier[currentTier] || 0;
       const metaEl = document.getElementById('drawer-group-meta');
-      document.getElementById('drawer-group-title').textContent = `Level Kelompok: ${TIER_NAMES[currentTier]}`;
+      __setProp('drawer-group-title', 'textContent', `Level Kelompok: ${TIER_NAMES[currentTier]}`);
 
       if (maxUnlocked >= 1) {
         if (currentSubLevel < 1 || currentSubLevel > maxUnlocked) currentSubLevel = 1;
@@ -2146,10 +2145,10 @@ function syncCastlingRookMesh(moveRes) {
     });
 
     function setGameplayPanelsVisible(visible) {
-      document.getElementById('hud').classList.toggle('hidden', !visible);
-      document.getElementById('banner').classList.toggle('hidden', !visible);
+      __setClass('hud', 'toggle', 'hidden', !visible);
+      __setClass('banner', 'toggle', 'hidden', !visible);
       if (!visible) {
-        document.getElementById('history-controls').classList.add('hidden');
+        __setClass('history-controls', 'add', 'hidden');
       } else {
         updateHistoryButtons();
       }
@@ -2157,8 +2156,8 @@ function syncCastlingRookMesh(moveRes) {
 
     function showGameplayUI() {
       gameStarted = true;
-      document.getElementById('menu-overlay').classList.add('hidden');
-      document.getElementById('end-overlay').classList.add('hidden');
+      __setClass('menu-overlay', 'add', 'hidden');
+      __setClass('end-overlay', 'add', 'hidden');
       setGameplayPanelsVisible(true);
       updateMusicLevel();
       refreshBoardHighlights();
@@ -2239,10 +2238,10 @@ function syncCastlingRookMesh(moveRes) {
       hasActiveGame = false;
       updateMusicLevel();
       refreshMenuUI();
-      document.getElementById('end-overlay').classList.add('hidden');
+      __setClass('end-overlay', 'add', 'hidden');
       setGameplayPanelsVisible(false);
-      document.getElementById('menu-overlay').classList.remove('hidden');
-      document.getElementById('start-btn').focus();
+      __setClass('menu-overlay', 'remove', 'hidden');
+      __callEl('start-btn', 'focus');
     });
 
     __safeAddListener(document.getElementById('menu-btn'), 'click', () => {
@@ -2252,10 +2251,10 @@ function syncCastlingRookMesh(moveRes) {
       gameStarted = false;
       updateMusicLevel();
       refreshMenuUI();
-      document.getElementById('menu-overlay').classList.remove('hidden');
-      document.getElementById('end-overlay').classList.add('hidden');
+      __setClass('menu-overlay', 'remove', 'hidden');
+      __setClass('end-overlay', 'add', 'hidden');
       setGameplayPanelsVisible(false);
-      document.getElementById('start-btn').focus();
+      __callEl('start-btn', 'focus');
     });
 
     window.addEventListener('resize', updateCameraAspect);
