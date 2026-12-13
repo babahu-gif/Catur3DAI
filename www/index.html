@@ -1209,8 +1209,8 @@ function syncCastlingRookMesh(moveRes) {
 
     const workerCode = `
       importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
-      const pieceVal = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-
+      const pieceVal = { p: 100, n: 320, b: 340, r: 520, q: 950, k: 20000 };
+      const pawnAdv = { p: 14, n: 6, b: 6, r: 5, q: 4, k: 0 };
       function evaluateBoard(game, aiSide) {
         if (game.in_checkmate()) return game.turn() === aiSide ? -99999 : 99999;
         if (game.in_draw()) return 0;
@@ -1221,9 +1221,17 @@ function syncCastlingRookMesh(moveRes) {
             const p = b[r][f];
             if (!p) continue;
             const centerBonus = (3.5 - Math.abs(3.5 - f)) + (3.5 - Math.abs(3.5 - r));
-            const val = pieceVal[p.type] + centerBonus * 8;
+            const advanceRank = p.color === 'w' ? (7 - r) : r;
+            const advBonus = advanceRank * (pawnAdv[p.type] || 0);
+            const val = pieceVal[p.type] + centerBonus * 9 + advBonus;
             score += p.color === aiSide ? val : -val;
           }
+        }
+        if (game.in_check()) {
+          score += game.turn() === aiSide ? -28 : 28;
+        }
+        return score;
+      }
         }
         return score;
       }
@@ -1232,7 +1240,11 @@ function syncCastlingRookMesh(moveRes) {
         if (budget.nodes <= 0 || depth === 0 || game.game_over()) return evaluateBoard(game, aiSide);
         budget.nodes--;
         const moves = game.moves({ verbose: true });
-        moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+        moves.sort((a, b) => {
+        const scoreA = (a.captured ? (pieceVal[a.captured] || 1) * 10 - (pieceVal[a.piece] || 1) : 0) + (a.promotion ? 800 : 0);
+        const scoreB = (b.captured ? (pieceVal[b.captured] || 1) * 10 - (pieceVal[b.piece] || 1) : 0) + (b.promotion ? 800 : 0);
+        return scoreB - scoreA;
+      });
         if (maximizing) {
           let maxEval = -Infinity;
           for (let i = 0; i < moves.length; i++) {
