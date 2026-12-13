@@ -2094,13 +2094,13 @@ function syncCastlingRookMesh(moveRes) {
       const startBtn = document.getElementById('start-btn');
 
       if (unlocked) {
-        startBtn.disabled = false;
+        if (startBtn) { startBtn.disabled = false; }
         startBtn.classList.remove('locked-btn');
-        startBtn.textContent = `MULAI ${TIER_NAMES[currentTier].toUpperCase()} LV.${currentSubLevel} (${colorLabel(previewColor).toUpperCase()})`;
+        if (startBtn) { startBtn.textContent = `MULAI ${TIER_NAMES[currentTier].toUpperCase()} LV.${currentSubLevel} (${colorLabel(previewColor).toUpperCase()})`; }
       } else {
-        startBtn.disabled = true;
+        if (startBtn) { startBtn.disabled = true; }
         startBtn.classList.add('locked-btn');
-        startBtn.textContent = `🔒 ${TIER_NAMES[currentTier].toUpperCase()} LV.1–10 TERKUNCI`;
+        if (startBtn) { startBtn.textContent = `🔒 ${TIER_NAMES[currentTier].toUpperCase()} LV.1–10 TERKUNCI`; }
       }
 
       const resumeBtn = document.getElementById('resume-btn');
